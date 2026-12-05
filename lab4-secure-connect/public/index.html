@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lab 4 - Real-Time Chat</title>
+  <style>
+    body { font-family: sans-serif; max-width: 520px; margin: 40px auto; padding: 0 16px; }
+    input, button { padding: 8px; margin: 4px 0; }
+    #messages { border: 1px solid #ccc; height: 220px; overflow-y: auto; padding: 10px; margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <h2>Secure Connect — Real-Time Chat</h2>
+  <div>
+    <input id="username" placeholder="Your name (e.g., Aditi)" />
+    <input id="room" value="general" placeholder="Room name" />
+    <button onclick="joinRoom()">Join Room</button>
+  </div>
+  <div id="messages"></div>
+  <div>
+    <input id="msgInput" placeholder="Type a message..." style="width: 75%;" />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const messagesDiv = document.getElementById('messages');
+
+    function joinRoom() {
+      const room = document.getElementById('room').value || 'general';
+      socket.emit('joinRoom', room);
+      messagesDiv.innerHTML += `<p><em>Joined room: ${room}</em></p>`;
+    }
+
+    function sendMessage() {
+      const username = document.getElementById('username').value || 'User';
+      const room = document.getElementById('room').value || 'general';
+      const msgInput = document.getElementById('msgInput');
+      if (!msgInput.value.trim()) return;
+
+      socket.emit('chatMessage', { room, username, message: msgInput.value });
+      msgInput.value = '';
+    }
+
+    socket.on('message', (data) => {
+      messagesDiv.innerHTML += `<p><strong>[${data.room}] ${data.username}:</strong> ${data.message}</p>`;
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+  </script>
+</body>
+</html>
